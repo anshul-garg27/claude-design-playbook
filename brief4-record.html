@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en" class="js">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>The Permanent Record · Today, once.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper:  #F5EFE3;
+    --paper-d:#EDE6D6;
+    --ink:    #1A1512;
+    --ink-dim:#5A4D42;
+    --stamp:  #B23E34;
+    --rule:   #C7BCA9;
+    --serif:  "EB Garamond", "Iowan Old Style", Georgia, serif;
+    --mono:   "Courier Prime", ui-monospace, Menlo, monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--paper);color:var(--ink)}
+  body{font-family:var(--serif);font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased;position:relative}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--stamp);color:var(--paper)}
+
+  /* paper grain */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.07;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  .wrap{max-width:760px;margin:0 auto;padding:0 28px;position:relative}
+  .wrap-wide{max-width:1080px;margin:0 auto;padding:0 28px}
+
+  /* opening */
+  .opening{padding:180px 0 140px;text-align:center}
+  .opening h1{
+    font-family:var(--serif);font-weight:400;font-style:italic;
+    font-size:clamp(72px,12vw,176px);line-height:.9;letter-spacing:-.02em;color:var(--ink);
+  }
+  .est{margin-top:100px;font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:var(--ink-dim);text-transform:uppercase}
+
+  /* demo card */
+  .demo-section{padding:20px 0 120px}
+  .card{
+    max-width:680px;margin:0 auto;background:var(--paper-d);border:1px solid var(--rule);
+    padding:56px 64px 44px;position:relative;
+    box-shadow:0 1px 0 rgba(0,0,0,.03), 0 20px 50px -30px rgba(26,21,18,.22);
+  }
+  .card::after{
+    content:"FILED";position:absolute;bottom:22px;right:28px;
+    font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.3em;color:var(--stamp);
+    border:2px solid var(--stamp);padding:4px 10px;opacity:.4;transform:rotate(-6deg);
+  }
+  .dateline{font-family:var(--mono);font-size:13px;letter-spacing:.16em;color:var(--ink-dim);text-align:center;margin-bottom:28px}
+  .dateline strong{color:var(--ink)}
+  textarea.entry{
+    width:100%;min-height:180px;background:transparent;border:0;outline:0;
+    font-family:var(--serif);font-size:20px;line-height:1.75;color:var(--ink);
+    resize:none;
+  }
+  textarea.entry::placeholder{color:var(--ink-dim);font-style:italic}
+  .card-foot{display:flex;justify-content:space-between;align-items:center;margin-top:32px;padding-top:22px;border-top:1px solid var(--rule)}
+  .save{
+    background:var(--ink);color:var(--paper);border:0;padding:12px 28px;
+    font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+    cursor:pointer;transition:background .2s;
+  }
+  .save:hover{background:var(--stamp)}
+  .save:disabled{background:var(--rule);color:var(--paper-d);cursor:not-allowed}
+  .remain{font-family:var(--serif);font-style:italic;color:var(--ink-dim);font-size:15px}
+
+  /* rules */
+  .rules{padding:60px 0 140px;text-align:center}
+  .rules ol{list-style:none;max-width:620px;margin:0 auto}
+  .rules li{
+    font-family:var(--serif);font-style:italic;font-weight:400;
+    font-size:clamp(26px,3.2vw,40px);line-height:1.4;color:var(--ink);
+    padding:44px 0 40px;position:relative;
+  }
+  .rules li .num{
+    display:block;font-family:var(--mono);font-weight:700;font-size:14px;letter-spacing:.3em;
+    color:var(--stamp);margin-bottom:18px;font-style:normal;
+  }
+  .rules li + li{border-top:1px solid var(--rule)}
+
+  /* example entry */
+  .example{padding:60px 0 140px}
+  .ex-cap-top{text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:28px}
+  .ex{
+    max-width:620px;margin:0 auto;background:#FBF6EA;border:1px solid var(--rule);
+    padding:52px 56px;position:relative;
+    transition:transform .3s ease, box-shadow .3s ease;
+  }
+  .ex:hover{transform:translateY(-2px);box-shadow:0 12px 30px -20px rgba(26,21,18,.2)}
+  .ex .ex-date{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--ink-dim);text-transform:uppercase;border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:24px}
+  .ex p{font-family:var(--serif);font-size:18px;line-height:1.75;color:var(--ink);margin-bottom:14px}
+  .ex p:first-of-type::first-letter{font-family:var(--serif);font-size:54px;float:left;line-height:.9;padding:4px 8px 0 0;color:var(--stamp)}
+  .ex .sign{margin-top:30px;padding-top:22px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center}
+  .ex .sig{height:20px;width:120px;border-bottom:1px solid var(--ink-dim)}
+  .ex .stamp{
+    font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.22em;color:var(--stamp);
+    border:2px solid var(--stamp);padding:6px 10px;transform:rotate(-4deg);
+  }
+  .ex-cap-bot{text-align:center;font-family:var(--serif);font-style:italic;color:var(--ink-dim);margin-top:26px;font-size:15px}
+
+  /* long view timeline */
+  .long{padding:60px 0 140px}
+  .long-head{text-align:center;margin-bottom:46px}
+  .long-head .k{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-dim)}
+  .long-head h3{font-family:var(--serif);font-style:italic;font-weight:500;font-size:42px;margin-top:12px;letter-spacing:-.01em}
+  .timeline{max-width:980px;margin:0 auto;padding:28px 20px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);overflow:hidden}
+  .ticks{display:flex;align-items:flex-end;gap:1px;height:60px}
+  .ticks span{flex:1;background:var(--ink);opacity:.75;min-height:4px;transition:opacity .2s}
+  .ticks span:hover{opacity:1}
+  .tl-axis{display:flex;justify-content:space-between;margin-top:12px;font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--ink-dim);text-transform:uppercase}
+  .long-total{text-align:center;font-family:var(--serif);font-style:italic;font-size:20px;color:var(--ink);margin-top:34px}
+  .long-total strong{font-style:normal;font-weight:500}
+
+  /* quiet signup */
+  .signup{padding:100px 0 120px;text-align:center}
+  .signup h2{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(44px,6vw,88px);letter-spacing:-.02em;margin-bottom:44px}
+  .signup-form{display:inline-flex;gap:10px;align-items:stretch;border-bottom:1px solid var(--ink);padding-bottom:4px}
+  .signup-form input{background:transparent;border:0;outline:0;font-family:var(--serif);font-size:20px;padding:8px 4px;min-width:280px;color:var(--ink)}
+  .signup-form input::placeholder{color:var(--ink-dim);font-style:italic}
+  .signup-form button{background:transparent;border:0;font-family:var(--mono);font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink);cursor:pointer;padding:4px 8px;transition:color .2s}
+  .signup-form button:hover{color:var(--stamp)}
+  .signup .fine{margin-top:26px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--ink-dim);text-transform:uppercase}
+
+  /* footer */
+  footer{padding:50px 0 50px;text-align:center}
+  .footnote{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--ink-dim);text-transform:uppercase}
+
+  @media (max-width:760px){
+    .opening{padding:100px 0 80px}
+    .card{padding:36px 28px 32px}
+    .ex{padding:32px 28px}
+    .card-foot{flex-direction:column-reverse;gap:14px;align-items:flex-start}
+    .signup-form{flex-direction:column;border-bottom:0}
+    .signup-form input{min-width:0;width:100%;border-bottom:1px solid var(--ink)}
+  }
+</style>
+</head>
+<body>
+
+<section class="opening">
+  <h1>Today, once.</h1>
+  <div class="est">The Permanent Record · Est. MMXXVI</div>
+</section>
+
+<section class="demo-section">
+  <div class="wrap">
+    <article class="card">
+      <div class="dateline"><strong>Monday</strong> · 20 April · 2026</div>
+      <textarea class="entry" id="entry" placeholder="Write what happened today."></textarea>
+      <div class="card-foot">
+        <span class="remain">You have <strong id="remaining">11 hours 38 minutes</strong> left today.</span>
+        <button class="save" id="save" disabled>Save forever</button>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="rules">
+  <div class="wrap">
+    <ol>
+      <li><span class="num">I.</span>One entry per day.</li>
+      <li><span class="num">II.</span>You cannot edit what you wrote.</li>
+      <li><span class="num">III.</span>You cannot delete what you wrote.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="example">
+  <div class="wrap">
+    <p class="ex-cap-top">— An entry from a stranger —</p>
+    <article class="ex">
+      <div class="ex-date">Saturday · 3 June · 2023</div>
+      <p>Good day, mostly. The market had strawberries again — the little ones, the kind that taste of something. I bought more than I could carry and walked home the long way, past the closed cinema.</p>
+      <p>I did not call my brother. I thought about it. I will try on Tuesday.</p>
+      <p>The light on the hallway floor at six o'clock is the best light in the year, and no one warned me about it, and I am glad no one did.</p>
+      <div class="sign">
+        <span class="sig"></span>
+        <span class="stamp">Filed 03 · VI · 2023</span>
+      </div>
+    </article>
+    <p class="ex-cap-bot">The author wrote this 687 days ago. It has not been changed.</p>
+  </div>
+</section>
+
+<section class="long">
+  <div class="wrap-wide">
+    <div class="long-head">
+      <div class="k">§ The long view</div>
+      <h3>A life, kept in small marks.</h3>
+    </div>
+    <div class="timeline">
+      <div class="ticks" id="ticks"></div>
+      <div class="tl-axis">
+        <span>2016</span><span>2018</span><span>2020</span><span>2022</span><span>2024</span><span>today</span>
+      </div>
+    </div>
+    <div class="long-total"><strong>3,651</strong> permanent records since you began.</div>
+  </div>
+</section>
+
+<section class="signup">
+  <div class="wrap">
+    <h2>Begin a record.</h2>
+    <form class="signup-form" onsubmit="event.preventDefault()">
+      <input type="email" placeholder="your@address" aria-label="Email address"/>
+      <button type="submit">Begin</button>
+    </form>
+    <p class="fine">Free forever · No account required after the first day</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="footnote">Kept privately · Encrypted locally · Not trained on.</p>
+  </div>
+</footer>
+
+<script>
+  // enable save button when text entered
+  const entry = document.getElementById('entry');
+  const save = document.getElementById('save');
+  entry.addEventListener('input', () => {
+    save.disabled = entry.value.trim().length === 0;
+  });
+
+  // live "time left today"
+  function updateRemaining(){
+    const now = new Date();
+    const end = new Date(now);
+    end.setHours(24,0,0,0);
+    const diff = end - now;
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    document.getElementById('remaining').textContent = h + ' hours ' + m + ' minutes';
+  }
+  setInterval(updateRemaining, 60000); updateRemaining();
+
+  // generate timeline ticks (10 years of daily marks, randomised heights, some gaps)
+  const ticks = document.getElementById('ticks');
+  const total = 240; // abstract marks
+  for (let i = 0; i < total; i++){
+    const s = document.createElement('span');
+    const skip = Math.random() < 0.05;
+    if (skip){ s.style.opacity = '0.08'; s.style.height = '4px'; }
+    else { s.style.height = (8 + Math.random() * 50) + 'px'; }
+    ticks.appendChild(s);
+  }
+</script>
+</body>
+</html>
