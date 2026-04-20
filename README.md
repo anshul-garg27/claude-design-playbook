@@ -26,7 +26,8 @@ This repo is the full research + practical playbook for building distinctive fro
 - **[brief4-record.html](./brief4-record.html)** — once-a-day journal, parchment + typewriter
 
 ### The showcase (everything put together)
-- **[showcase/atlas.html](./showcase/atlas.html)** — *The Atlas of Abandoned Words*, a digital publication cataloguing English words fallen out of use. Typography-first, gold-leaf display, editorial magazine layout with specimen cards, lexical index, field note, submit form. Built as a single end-to-end demonstration of the full playbook.
+- **[showcase/atlas.html](./showcase/atlas.html)** — *The Atlas of Abandoned Words*, a digital publication cataloguing English words fallen out of use. Typography-first, gold-leaf display, editorial magazine layout with specimen cards, lexical index, field note, submit form.
+- **[showcase/clock.html](./showcase/clock.html)** — *A Clock for Things That Cannot Be Timed*, an interactive horological instrument. Live SVG clock face with 12 phenomena bound to the 12 hours, hands that move in real time, palette that shifts with actual time-of-day (dawn/day/dusk/night), live astronomical data (sunrise, sunset, moon phase, civil twilight). Hover any numeral to read its hour's fragment.
 
 ### The iteration trail (the loop in action)
 - `screenshots/iter1-hero.png` → `iter4-full.png` — the Ember demo's nav + reveal bugs found and fixed across 4 iterations

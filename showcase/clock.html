@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en" class="js">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>A Clock for Things That Cannot Be Timed · Horological Registry</title>
+<meta name="description" content="An instrument for measuring what cannot be measured. Twelve phenomena bound to twelve hours." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Spectral:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inconsolata:wght@300;400;500&display=swap" rel="stylesheet" />
+
+<style>
+  :root{
+    /* night-phase palette (default) */
+    --bg:        #0E131A;
+    --bg-2:      #141B24;
+    --bg-3:      #1C242F;
+    --ink:       #E6DCC2;
+    --ink-soft:  #9AA5B4;
+    --ink-dim:   #6B7689;
+    --brass:     #D4B06C;
+    --brass-d:   #A68641;
+    --silver:    #B4BDC9;
+    --ember:     #C04E3C;
+    --rule:      #2A3340;
+    --rule-soft: #1F2833;
+
+    /* phase tint — shifts via JS */
+    --tint:      rgba(40, 50, 70, 0);
+
+    --display:   "Newsreader", "Iowan Old Style", Georgia, serif;
+    --body:      "Spectral", Georgia, serif;
+    --mono:      "Inconsolata", ui-monospace, Menlo, monospace;
+  }
+
+  /* phase classes set by JS */
+  body.phase-dawn{ --bg:#1C1A22; --bg-2:#211F2A; --bg-3:#2A2633; --tint:rgba(215,150,120,.08); --brass:#E0B378; }
+  body.phase-day { --bg:#141A22; --bg-2:#1A2230; --bg-3:#22293A; --tint:rgba(200,180,130,.06); }
+  body.phase-dusk{ --bg:#1A1620; --bg-2:#22192A; --bg-3:#2D1F35; --tint:rgba(190,100,90,.10); --brass:#E0B070; --ember:#D3604E; }
+  body.phase-night{--bg:#0E131A; --bg-2:#141B24; --bg-3:#1C242F; --tint:rgba(60,80,120,.08); }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);transition:background 2s ease}
+  body{
+    font-family:var(--body);font-size:17px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden;
+    min-height:100vh;
+  }
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--brass);color:var(--bg)}
+
+  /* grain + atmospheric tint overlay */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.07;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:99;
+    background:radial-gradient(ellipse at center top, var(--tint), transparent 70%);
+    transition:background 2s ease;
+  }
+
+  .wrap{max-width:1240px;margin:0 auto;padding:0 32px;position:relative;z-index:1}
+
+  /* ——— TOP STRIP ——— */
+  .strip{
+    display:flex;justify-content:space-between;align-items:center;padding:22px 0;
+    border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:11px;letter-spacing:.2em;
+    color:var(--ink-dim);text-transform:uppercase;
+  }
+  .strip .title{color:var(--brass);letter-spacing:.22em}
+  .strip .right span + span{margin-left:22px}
+  .strip .right span strong{color:var(--ink);font-weight:500}
+
+  /* ——— HERO TITLE ——— */
+  .intro{padding:72px 0 48px;text-align:center}
+  .intro .kicker{
+    display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.26em;text-transform:uppercase;
+    color:var(--brass);margin-bottom:28px;padding:6px 14px;border:1px solid var(--rule-soft);border-radius:999px;
+  }
+  .intro h1{
+    font-family:var(--display);font-weight:300;font-size:clamp(44px,6.2vw,96px);line-height:1;letter-spacing:-.02em;
+    color:var(--ink);max-width:22ch;margin:0 auto 16px;
+    font-variation-settings:"opsz" 72;
+  }
+  .intro h1 em{font-style:italic;color:var(--brass);font-weight:300;font-variation-settings:"opsz" 48}
+  .intro .sub{
+    max-width:46ch;margin:18px auto 0;font-family:var(--body);font-style:italic;font-size:18px;color:var(--ink-soft);line-height:1.55;
+  }
+
+  /* ——— STAGE ——— */
+  .stage{padding:30px 0 80px;display:flex;flex-direction:column;align-items:center;position:relative}
+
+  .compass{display:flex;gap:60px;margin-bottom:22px;font-family:var(--mono);font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--ink-dim)}
+  .compass .item{position:relative;padding:6px 10px;transition:color .6s ease, border-color .6s ease}
+  .compass .item.active{color:var(--brass)}
+  .compass .item.active::before{content:"";position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:4px;height:4px;background:var(--brass);border-radius:50%;box-shadow:0 0 10px var(--brass)}
+
+  .clock-wrap{position:relative;width:min(640px, 88vw);aspect-ratio:1/1}
+  svg.clock{width:100%;height:100%;overflow:visible;display:block}
+
+  .clock .ring-out{fill:none;stroke:var(--rule);stroke-width:.6}
+  .clock .ring-mid{fill:none;stroke:var(--rule-soft);stroke-width:.4;stroke-dasharray:1 4}
+  .clock .ring-in {fill:none;stroke:var(--rule);stroke-width:.6}
+  .clock .tick-major{stroke:var(--ink-soft);stroke-width:1.2}
+  .clock .tick-minor{stroke:var(--rule);stroke-width:.5}
+  .clock .hub{fill:var(--brass)}
+  .clock .hub-ring{fill:none;stroke:var(--brass-d);stroke-width:.6}
+
+  .numeral{
+    font-family:var(--display);font-weight:300;font-style:italic;font-size:28px;
+    fill:var(--ink);text-anchor:middle;dominant-baseline:central;
+    font-variation-settings:"opsz" 48;
+    transition:fill .3s ease;
+  }
+  .hour-label{
+    font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;
+    fill:var(--ink-dim);text-anchor:middle;dominant-baseline:central;
+    transition:fill .3s ease;
+  }
+  .hour-dot{fill:var(--rule);transition:fill .3s ease, r .3s ease}
+  .hour-node{cursor:pointer}
+  .hour-node:hover .numeral{fill:var(--brass)}
+  .hour-node:hover .hour-label{fill:var(--brass)}
+  .hour-node:hover .hour-dot{fill:var(--brass);r:4.5}
+  .hour-node.now .numeral{fill:var(--brass)}
+  .hour-node.now .hour-dot{fill:var(--brass);r:4}
+  .hour-node.now .hour-label{fill:var(--brass)}
+
+  /* SVG hands rotate around clock center (0,0 in viewBox coords) */
+  .hand-hour  {stroke:var(--ink);stroke-width:3;stroke-linecap:round;transform-origin:0 0;transform-box:view-box;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+  .hand-min   {stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;transform-origin:0 0;transform-box:view-box;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+  .hand-sec   {stroke:var(--ember);stroke-width:1;stroke-linecap:round;transform-origin:0 0;transform-box:view-box;transition:transform .2s cubic-bezier(.2,.7,.2,1)}
+
+  /* center pulse on "now" node */
+  @keyframes now-pulse{0%,100%{opacity:.6}50%{opacity:1}}
+  .hour-node.now .hour-dot{animation:now-pulse 3s ease-in-out infinite}
+
+  /* ——— DETAIL PANEL ——— */
+  .detail{
+    margin-top:52px;max-width:720px;text-align:center;min-height:130px;
+    padding:26px 32px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+    position:relative;
+  }
+  .detail .h{
+    font-family:var(--mono);font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--brass);margin-bottom:14px;
+  }
+  .detail .phen{
+    font-family:var(--display);font-style:italic;font-weight:300;
+    font-size:clamp(24px,3vw,38px);line-height:1.3;color:var(--ink);letter-spacing:-.01em;
+    font-variation-settings:"opsz" 48;
+  }
+  .detail .extended{
+    margin-top:16px;max-width:56ch;margin-left:auto;margin-right:auto;
+    font-family:var(--body);font-size:16px;color:var(--ink-soft);line-height:1.6;
+  }
+  .detail .hint{
+    margin-top:18px;font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-dim);
+  }
+
+  /* ——— ASTRONOMICAL STRIP ——— */
+  .astro{padding:36px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;border-bottom:1px solid var(--rule)}
+  .astro .it{text-align:center;padding:8px 8px}
+  .astro .it .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:10px}
+  .astro .it .val{font-family:var(--display);font-weight:300;font-size:26px;color:var(--ink);letter-spacing:-.01em;line-height:1}
+  .astro .it .val em{font-style:italic;color:var(--brass);font-weight:300}
+  .astro .it .sub{font-family:var(--body);font-style:italic;font-size:13px;color:var(--ink-soft);margin-top:6px}
+
+  /* moon glyph */
+  .moon{width:22px;height:22px;display:inline-block;vertical-align:middle;margin-right:8px;border-radius:50%;background:var(--brass);position:relative;box-shadow:inset 0 0 0 1px var(--brass-d)}
+  .moon::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--bg-2)}
+
+  /* ——— REGISTRY ——— */
+  .registry{padding:80px 0 40px}
+  .reg-head{display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:baseline;margin-bottom:48px}
+  .reg-head .n{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--ember);text-transform:uppercase}
+  .reg-head .line{border-top:1px solid var(--rule);align-self:center}
+  .reg-head h2{font-family:var(--display);font-weight:300;font-size:clamp(28px,3.4vw,44px);line-height:1;letter-spacing:-.02em;color:var(--ink)}
+  .reg-head h2 em{font-style:italic;color:var(--brass);font-variation-settings:"opsz" 48}
+  .reg-head .meta{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--ink-dim);text-transform:uppercase}
+
+  .entries{columns:2;column-gap:48px;column-rule:1px solid var(--rule-soft)}
+  .entry{break-inside:avoid;padding:22px 0;border-bottom:1px solid var(--rule-soft);display:grid;grid-template-columns:48px 1fr;gap:18px}
+  .entry .rn{font-family:var(--display);font-style:italic;font-weight:300;font-size:26px;color:var(--brass);line-height:1}
+  .entry .body h4{font-family:var(--display);font-style:italic;font-weight:300;font-size:22px;color:var(--ink);line-height:1.25;margin-bottom:8px;font-variation-settings:"opsz" 48}
+  .entry .body p{font-family:var(--body);font-size:14.5px;color:var(--ink-soft);line-height:1.55}
+
+  /* ——— NOTE ——— */
+  .note{padding:80px 0 120px;text-align:center}
+  .note .k{font-family:var(--mono);font-size:11px;letter-spacing:.26em;color:var(--brass);text-transform:uppercase;margin-bottom:22px}
+  .note p{max-width:56ch;margin:0 auto 16px;font-family:var(--display);font-style:italic;font-weight:300;font-size:22px;line-height:1.5;color:var(--ink);font-variation-settings:"opsz" 36}
+  .note .sig{margin-top:28px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--ink-dim);text-transform:uppercase}
+
+  /* ——— FOOTER ——— */
+  footer{padding:48px 0 56px;border-top:1px solid var(--rule);text-align:center}
+  .colophon{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-dim);line-height:2}
+  .colophon span + span::before{content:"·";margin:0 12px;color:var(--rule)}
+
+  /* ——— RESPONSIVE ——— */
+  @media (max-width:800px){
+    .strip{flex-direction:column;gap:6px;align-items:flex-start;font-size:9px}
+    .strip .right span + span{margin-left:12px}
+    .intro{padding:48px 0 36px}
+    .compass{gap:20px}
+    .astro{grid-template-columns:1fr 1fr;gap:12px}
+    .astro .it .val{font-size:20px}
+    .entries{columns:1}
+    .reg-head{grid-template-columns:1fr;gap:10px}
+    .reg-head .line{display:none}
+    .note p{font-size:18px}
+  }
+</style>
+</head>
+<body class="phase-night">
+
+<div class="wrap">
+
+  <!-- STRIP -->
+  <header class="strip">
+    <div class="title">Horological Registry · Kept since MMXVIII</div>
+    <div class="right">
+      <span><strong id="strip-date">—</strong></span>
+      <span><strong id="strip-time">—</strong> LOCAL</span>
+      <span><strong id="strip-phase">NIGHT</strong></span>
+    </div>
+  </header>
+
+  <!-- INTRO -->
+  <section class="intro">
+    <div class="kicker">∗  An instrument for measuring what cannot be measured  ∗</div>
+    <h1>A Clock for Things <em>That Cannot Be Timed</em></h1>
+    <p class="sub">Twelve phenomena, one to each hour. None of them admit to a length. All of them happen to you anyway.</p>
+  </section>
+
+  <!-- STAGE -->
+  <section class="stage">
+
+    <nav class="compass" aria-label="Phase of day">
+      <span class="item" data-phase="dawn">Dawn · I–V</span>
+      <span class="item" data-phase="day">Day · VI–X</span>
+      <span class="item" data-phase="dusk">Dusk · XI–XV</span>
+      <span class="item" data-phase="night">Night · XVI–XXIV</span>
+    </nav>
+
+    <div class="clock-wrap">
+      <svg class="clock" viewBox="-250 -250 500 500" aria-hidden="true">
+        <!-- rings -->
+        <circle class="ring-out" r="240"/>
+        <circle class="ring-mid" r="212"/>
+        <circle class="ring-in"  r="175"/>
+
+        <!-- 60 minute minor ticks -->
+        <g id="minor-ticks"></g>
+        <!-- 12 major ticks -->
+        <g id="major-ticks"></g>
+
+        <!-- hour nodes (numerals, labels, dots) injected by JS -->
+        <g id="hours"></g>
+
+        <!-- hands -->
+        <line class="hand-hour" x1="0" y1="14" x2="0" y2="-104" id="h-hour"/>
+        <line class="hand-min"  x1="0" y1="18" x2="0" y2="-150" id="h-min"/>
+        <line class="hand-sec"  x1="0" y1="30" x2="0" y2="-160" id="h-sec"/>
+
+        <!-- hub -->
+        <circle class="hub-ring" r="10"/>
+        <circle class="hub" r="4"/>
+      </svg>
+    </div>
+
+    <!-- DETAIL -->
+    <div class="detail" id="detail">
+      <div class="h"><span id="d-rn">—</span> · on the hour of <span id="d-lbl">—</span></div>
+      <div class="phen" id="d-phen">—</div>
+      <p class="extended" id="d-ext">—</p>
+      <div class="hint">Hover a numeral to read its hour · the clock is showing now</div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ASTRONOMICAL STRIP -->
+<div class="wrap">
+  <section class="astro">
+    <div class="it">
+      <div class="lbl">Sunrise</div>
+      <div class="val"><em id="a-rise">—</em></div>
+      <div class="sub" id="a-rise-sub">approx. · temperate latitude</div>
+    </div>
+    <div class="it">
+      <div class="lbl">Sunset</div>
+      <div class="val"><em id="a-set">—</em></div>
+      <div class="sub" id="a-set-sub">approx.</div>
+    </div>
+    <div class="it">
+      <div class="lbl">Moon</div>
+      <div class="val"><span class="moon" id="a-moon"></span><em id="a-moon-name">—</em></div>
+      <div class="sub" id="a-moon-sub">—</div>
+    </div>
+    <div class="it">
+      <div class="lbl">Civil twilight</div>
+      <div class="val"><em id="a-twi">—</em></div>
+      <div class="sub">soft light, ambiguous hour</div>
+    </div>
+  </section>
+</div>
+
+<!-- REGISTRY -->
+<div class="wrap">
+  <section class="registry">
+    <div class="reg-head">
+      <span class="n">§ Registry</span>
+      <span class="line"></span>
+      <h2>All twelve hours, <em>catalogued</em></h2>
+      <span class="meta">Vol. VIII · Spring MMXXVI</span>
+    </div>
+
+    <div class="entries" id="entries"></div>
+  </section>
+
+  <section class="note">
+    <div class="k">§ Editor's note</div>
+    <p>The clock does not keep time. Time is already being kept, elsewhere, by better instruments. The clock keeps what the other instruments lose — the hush after the door closes, the shape of a room in darkness, the weight of unwritten letters.</p>
+    <p>It runs forever, and it is free.</p>
+    <div class="sig">— I. F. Marlowe · Atelier des Heures Perdues · MMXXVI</div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="colophon">
+      <span>Set in Newsreader · Spectral · Inconsolata</span>
+      <span>Kept by hand</span>
+      <span>MMXXVI</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ——— THE TWELVE PHENOMENA ———
+  const HOURS = [
+    { r:"XII", lbl:"the hush after a door",
+      p:"The silence after a door closes.",
+      e:"A room that was two people wide for an instant becomes one person wide, and the air rearranges itself to match, and no one writes it down." },
+    { r:"I", lbl:"an almost-thought",
+      p:"A thought on the edge of returning.",
+      e:"You had it a moment ago, by the sink. It was the right thought. You are waiting in the hallway now, in case it comes back through." },
+    { r:"II", lbl:"rain about to fall",
+      p:"The smell of rain about to fall.",
+      e:"The street knows before the sky tells it. The leaves turn their undersides up. The air, which had been doing nothing, is suddenly doing one particular thing." },
+    { r:"III", lbl:"a room in darkness",
+      p:"The shape of a room in darkness.",
+      e:"You can feel the table at its usual distance. You can feel the ceiling. You are an expert in this room by touch alone, and you did not ask to be." },
+    { r:"IV", lbl:"before the phone",
+      p:"The pause before someone answers the phone.",
+      e:"Three seconds in which their life might still be anything. You assemble the last time you spoke, quickly, in case it helps." },
+    { r:"V", lbl:"a kettle's mind",
+      p:"The moment a kettle decides to boil.",
+      e:"It is not the roar. It is the quiet tip just before the roar, when the kettle appears to be choosing. Kitchens are full of small, decisive weather." },
+    { r:"VI", lbl:"light on wood",
+      p:"Light crossing a wooden floor.",
+      e:"A narrow band passes from east to west over the course of a morning, lengthens at noon, and retires. It has been doing this your whole life, and before." },
+    { r:"VII", lbl:"a cat deciding",
+      p:"A cat deciding.",
+      e:"The cat sits at the threshold. The cat considers the threshold. The cat has no deadline. You, who have deadlines, watch, and learn, and do not learn." },
+    { r:"VIII", lbl:"unwritten letters",
+      p:"The weight of unwritten letters.",
+      e:"They accumulate, without paper, in the room just behind your sternum. Most of them are to people still living. Several are to yourself at twelve." },
+    { r:"IX", lbl:"distance in a bed",
+      p:"The distance between two people in the same bed.",
+      e:"It is never expressible in centimetres. It expands in the small hours and closes again by morning, usually. Both of you know it. Neither of you mention it." },
+    { r:"X", lbl:"an idea arriving",
+      p:"An idea arriving from another room.",
+      e:"You were not thinking of it. You were boiling rice. It simply walked in, took a seat, and looked at you as if it had been waiting." },
+    { r:"XI", lbl:"the hour near sleep",
+      p:"The hour before sleep, or after.",
+      e:"You cannot tell which side of sleep you are on. The room is doing its quiet bookkeeping. Somewhere a clock is ticking that is not this clock." },
+  ];
+
+  // ——— BUILD CLOCK (SVG) ———
+  const hours = document.getElementById('hours');
+  const majorTicks = document.getElementById('major-ticks');
+  const minorTicks = document.getElementById('minor-ticks');
+
+  // minor ticks (60)
+  for (let m = 0; m < 60; m++) {
+    if (m % 5 === 0) continue;
+    const a = (m / 60) * Math.PI * 2 - Math.PI/2;
+    const x1 = Math.cos(a) * 205, y1 = Math.sin(a) * 205;
+    const x2 = Math.cos(a) * 212, y2 = Math.sin(a) * 212;
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('class','tick-minor');
+    line.setAttribute('x1',x1); line.setAttribute('y1',y1);
+    line.setAttribute('x2',x2); line.setAttribute('y2',y2);
+    minorTicks.appendChild(line);
+  }
+
+  HOURS.forEach((h, i) => {
+    const hourIndex = i; // XII at top is index 0
+    const a = (hourIndex / 12) * Math.PI * 2 - Math.PI/2;
+    // major tick
+    const x1 = Math.cos(a) * 200, y1 = Math.sin(a) * 200;
+    const x2 = Math.cos(a) * 212, y2 = Math.sin(a) * 212;
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('class','tick-major');
+    line.setAttribute('x1',x1); line.setAttribute('y1',y1);
+    line.setAttribute('x2',x2); line.setAttribute('y2',y2);
+    majorTicks.appendChild(line);
+
+    // node group
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('class','hour-node');
+    g.setAttribute('data-h', hourIndex);
+
+    // numeral position (inner ring)
+    const nx = Math.cos(a) * 155, ny = Math.sin(a) * 155;
+    const numeral = document.createElementNS('http://www.w3.org/2000/svg','text');
+    numeral.setAttribute('class','numeral');
+    numeral.setAttribute('x',nx); numeral.setAttribute('y',ny);
+    numeral.textContent = h.r;
+    g.appendChild(numeral);
+
+    // small dot at the outer ring
+    const dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dot.setAttribute('class','hour-dot');
+    dot.setAttribute('cx', Math.cos(a) * 226);
+    dot.setAttribute('cy', Math.sin(a) * 226);
+    dot.setAttribute('r', 2.5);
+    g.appendChild(dot);
+
+    // label beyond outer ring (tiny uppercase phrase)
+    const lx = Math.cos(a) * 248, ly = Math.sin(a) * 248;
+    const lbl = document.createElementNS('http://www.w3.org/2000/svg','text');
+    lbl.setAttribute('class','hour-label');
+    lbl.setAttribute('x',lx); lbl.setAttribute('y',ly);
+    lbl.textContent = h.lbl;
+    g.appendChild(lbl);
+
+    // hover
+    g.addEventListener('mouseenter', () => showHour(hourIndex, false));
+    g.addEventListener('mouseleave', () => showHour(currentHourIndex(), true));
+    g.addEventListener('click',  () => showHour(hourIndex, false));
+
+    hours.appendChild(g);
+  });
+
+  // ——— HANDS ———
+  const hHour = document.getElementById('h-hour');
+  const hMin  = document.getElementById('h-min');
+  const hSec  = document.getElementById('h-sec');
+
+  // ——— REGISTRY ENTRIES ———
+  const entriesEl = document.getElementById('entries');
+  HOURS.forEach((h, i) => {
+    const div = document.createElement('div');
+    div.className = 'entry';
+    div.innerHTML = `
+      <div class="rn">${h.r}</div>
+      <div class="body">
+        <h4>${h.p}</h4>
+        <p>${h.e}</p>
+      </div>`;
+    entriesEl.appendChild(div);
+  });
+
+  // ——— LIVE TIME + PHASE ———
+  function currentHourIndex() {
+    const h = new Date().getHours() % 12;
+    return h; // 0=XII, 1=I, ...
+  }
+
+  function applyPhase(h) {
+    const phase = h < 5 ? 'night' : h < 8 ? 'dawn' : h < 17 ? 'day' : h < 20 ? 'dusk' : 'night';
+    document.body.className = 'phase-' + phase;
+    document.getElementById('strip-phase').textContent = phase.toUpperCase();
+    document.querySelectorAll('.compass .item').forEach(el => el.classList.toggle('active', el.dataset.phase === phase));
+  }
+
+  function tick() {
+    const now = new Date();
+    const h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+    const ms = now.getMilliseconds();
+
+    // rotations
+    const hourDeg = (h % 12) * 30 + (m / 60) * 30;
+    const minDeg = m * 6 + (s / 60) * 6;
+    const secDeg = s * 6 + (ms / 1000) * 6;
+
+    hHour.style.transform = `rotate(${hourDeg}deg)`;
+    hMin.style.transform  = `rotate(${minDeg}deg)`;
+    hSec.style.transform  = `rotate(${secDeg}deg)`;
+
+    // strip
+    document.getElementById('strip-date').textContent = now.toLocaleDateString('en-GB',{weekday:'short', day:'2-digit', month:'short'}).toUpperCase();
+    document.getElementById('strip-time').textContent = String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+
+    // phase
+    applyPhase(h);
+
+    // now marker
+    const nowIdx = currentHourIndex();
+    document.querySelectorAll('.hour-node').forEach(g => g.classList.toggle('now', +g.dataset.h === nowIdx));
+  }
+
+  // ——— SHOW HOUR IN DETAIL ———
+  function showHour(idx, isNow) {
+    const h = HOURS[idx];
+    document.getElementById('d-rn').textContent = h.r;
+    document.getElementById('d-lbl').textContent = h.lbl;
+    document.getElementById('d-phen').textContent = h.p;
+    document.getElementById('d-ext').textContent = h.e;
+  }
+
+  // ——— ASTRONOMICAL (approximate) ———
+  // Simplified sunrise/sunset for a temperate latitude (~40°N)
+  function pad(n){return String(n).padStart(2,'0')}
+  function hm(hr){
+    const h = Math.floor(hr);
+    const m = Math.round((hr - h) * 60);
+    return pad(h) + ':' + pad(m);
+  }
+  function computeAstro() {
+    const now = new Date();
+    const dayOfYear = Math.floor((now - new Date(now.getFullYear(),0,0)) / 86400000);
+    // Very simple model: sunrise varies from ~7.5h (winter solstice) to ~4.5h (summer solstice); 6h mean
+    const phase = Math.cos((dayOfYear - 172) / 365 * 2 * Math.PI); // 1 on summer solstice (jun 21, ~day 172), -1 on winter
+    const sunrise = 6 - 1.5 * phase;   // 4.5 (summer) – 7.5 (winter)
+    const sunset = 18 + 1.5 * phase;   // 19.5 – 16.5
+    const dayLength = sunset - sunrise;
+    const civilTwi = (dayLength < 12) ? 35 : 25; // approx minutes
+    document.getElementById('a-rise').textContent = hm(sunrise);
+    document.getElementById('a-set').textContent  = hm(sunset);
+    document.getElementById('a-rise-sub').textContent = `approx. · day ${dayLength.toFixed(1)}h`;
+    document.getElementById('a-twi').textContent = civilTwi + "'";
+
+    // moon: simple synodic cycle calc; reference new moon 2000-01-06 18:14 UTC
+    const ref = Date.UTC(2000,0,6,18,14);
+    const synodic = 29.53058867; // days
+    const daysSince = (now.getTime() - ref) / 86400000;
+    const cyc = (daysSince / synodic) % 1;
+    const cycPositive = cyc < 0 ? cyc + 1 : cyc;
+    const illum = (1 - Math.cos(cycPositive * 2 * Math.PI)) / 2; // 0..1..0
+    const percent = Math.round(illum * 100);
+    const names = [
+      "New Moon","Waxing Crescent","First Quarter","Waxing Gibbous",
+      "Full Moon","Waning Gibbous","Last Quarter","Waning Crescent"
+    ];
+    const nameIdx = Math.round(cycPositive * 8) % 8;
+    document.getElementById('a-moon-name').textContent = names[nameIdx];
+    document.getElementById('a-moon-sub').textContent  = percent + '% illuminated · ' + (cycPositive < .5 ? "waxing" : "waning");
+
+    // moon glyph — set illumination via pseudo-element positioning
+    const moon = document.getElementById('a-moon');
+    // shift the dark overlay horizontally based on cycle
+    const shift = (cycPositive < .5)
+      ? (1 - cycPositive * 2) * 16 // waxing: overlay from right
+      : -((cycPositive - .5) * 2) * 16; // waning: from left
+    moon.style.setProperty('--shift', shift + 'px');
+    moon.style.setProperty('background', cycPositive < .25 || cycPositive > .75 ? 'var(--bg-2)' : 'var(--brass)');
+    moon.querySelector ? null : null;
+    // simpler: set inset ::after via inline style
+    moon.style.setProperty('position','relative');
+    // We can't style ::after from JS directly; instead, build mask with linear-gradient
+    const fill = Math.round(illum * 22); // px width of lit side
+    const dir = cycPositive < .5 ? 'left' : 'right';
+    moon.style.background = `linear-gradient(to ${dir}, var(--brass) 0 ${fill}px, var(--bg-2) ${fill}px 22px)`;
+    moon.style.boxShadow = `inset 0 0 0 1px var(--brass-d), 0 0 10px rgba(212,176,108,.25)`;
+  }
+
+  // ——— INIT ———
+  tick(); setInterval(tick, 1000);
+  showHour(currentHourIndex(), true);
+  computeAstro();
+</script>
+</body>
+</html>
