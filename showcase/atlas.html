@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en" class="js">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>The Atlas of Abandoned Words · Vol. III</title>
+<meta name="description" content="A quiet archive of English words that have fallen out of use, kept for the readers who still miss them." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Caveat:wght@500&display=swap" rel="stylesheet" />
+
+<style>
+  :root{
+    --paper:      #F5EDDC;
+    --paper-2:    #EFE6D1;
+    --paper-3:    #E6DCC2;
+    --ink:        #1C1814;
+    --ink-soft:   #5C4F42;
+    --ink-faint:  #8D7E6C;
+    --rule:       #D8CDB8;
+    --gold:       #B7883A;
+    --gold-2:     #8E6926;
+    --stamp:      #A63A2E;
+    --display:    "Young Serif", "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+    --body:       "Lora", Georgia, serif;
+    --mono:       "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    --script:     "Caveat", "Homemade Apple", cursive;
+    --max:        1320px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--paper);color:var(--ink)}
+  body{font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--stamp);color:var(--paper)}
+
+  /* paper grain + foxing */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.08;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  /* subtle warm vignette */
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:99;
+    background:radial-gradient(ellipse at center, transparent 55%, rgba(28,24,20,.12) 100%);
+  }
+
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 32px;position:relative;z-index:1}
+  .wrap-narrow{max-width:720px;margin:0 auto;padding:0 28px;position:relative;z-index:1}
+
+  /* ——— MASTHEAD ——— */
+  .mast{
+    padding:32px 0 20px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+    border-bottom:1px solid var(--ink);
+  }
+  .mast .left{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft)}
+  .mast .center{
+    font-family:var(--display);font-size:22px;letter-spacing:.02em;color:var(--ink);text-align:center;
+  }
+  .mast .right{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-2);text-align:right}
+  .mast-thin{padding:10px 0;font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);display:flex;justify-content:space-between;border-bottom:3px double var(--rule)}
+
+  /* ——— OPENING SPREAD ——— */
+  .opening{padding:120px 0 100px;text-align:center;position:relative}
+  .opening .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--stamp);margin-bottom:40px}
+  .opening h1{
+    font-family:var(--display);font-weight:400;
+    font-size:clamp(60px,9.5vw,168px);line-height:.9;letter-spacing:-.025em;color:var(--ink);
+  }
+  .opening h1 .of{
+    display:block;font-family:var(--body);font-style:italic;font-weight:400;
+    font-size:.5em;color:var(--ink-soft);letter-spacing:.02em;margin:14px 0;
+  }
+  .opening h1 .last{
+    display:block;font-family:var(--display);
+    background:linear-gradient(180deg, var(--gold) 20%, var(--gold-2) 60%, var(--stamp) 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .opening .sub{margin-top:50px;max-width:40ch;margin-left:auto;margin-right:auto;
+    font-family:var(--body);font-style:italic;font-size:20px;line-height:1.55;color:var(--ink-soft);
+  }
+  .opening .counter{margin-top:64px;display:inline-flex;gap:0;align-items:baseline;padding:20px 36px;border:1px solid var(--rule);background:var(--paper-2);position:relative}
+  .opening .counter::before,.opening .counter::after{
+    content:"";position:absolute;top:50%;width:12px;height:1px;background:var(--ink-faint);
+  }
+  .opening .counter::before{left:-28px}
+  .opening .counter::after{right:-28px}
+  .opening .counter .n{font-family:var(--display);font-size:42px;color:var(--stamp);letter-spacing:-.02em;line-height:1}
+  .opening .counter .l{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);margin-left:12px}
+
+  .opening .ornament{margin:60px auto 0;max-width:220px;opacity:.45;display:flex;align-items:center;gap:10px;color:var(--gold-2)}
+  .opening .ornament .rule{flex:1;height:1px;background:currentColor}
+  .opening .ornament svg{flex-shrink:0}
+
+  /* ——— PROLOGUE ——— */
+  .prologue{padding:60px 0 140px}
+  .prologue .label{text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold-2);margin-bottom:36px}
+  .prologue p{font-family:var(--body);font-size:21px;line-height:1.65;color:var(--ink);margin-bottom:18px;text-align:justify;hyphens:auto}
+  .prologue p:first-of-type::first-letter{
+    font-family:var(--display);font-size:98px;float:left;line-height:.85;padding:10px 14px 0 0;
+    color:var(--stamp);
+  }
+  .prologue .margin{
+    font-family:var(--script);font-size:22px;color:var(--gold-2);transform:rotate(-3deg);
+    display:inline-block;margin-top:14px;padding-left:40px;border-left:1px dashed var(--rule);
+  }
+  .prologue .sig{margin-top:40px;text-align:right;font-family:var(--body);font-style:italic;color:var(--ink-soft);font-size:16px}
+
+  /* ——— SECTION HEAD ——— */
+  .sec-head{display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:baseline;padding:40px 0 60px;position:relative}
+  .sec-head .n{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--stamp)}
+  .sec-head .line{border-top:1px solid var(--rule);height:1px;align-self:center}
+  .sec-head .title{font-family:var(--display);font-size:clamp(32px,4vw,54px);line-height:1;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+  .sec-head .title em{font-family:var(--body);font-style:italic;color:var(--gold-2);font-weight:400;font-size:.7em;letter-spacing:0}
+  .sec-head .meta{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint)}
+
+  /* ——— SPECIMEN CARDS ——— */
+  .specimens{padding:20px 0 120px}
+  .spec{
+    display:grid;grid-template-columns:1fr 1.1fr;gap:0;
+    border:1px solid var(--rule);margin-bottom:26px;background:var(--paper-2);
+    position:relative;overflow:hidden;
+    transition:transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s ease;
+  }
+  .spec:hover{transform:translateY(-4px);box-shadow:0 30px 70px -30px rgba(28,24,20,.28)}
+  .spec .lhs{
+    padding:48px 44px;border-right:1px solid var(--rule);background:var(--paper);
+    display:flex;flex-direction:column;justify-content:center;position:relative;
+  }
+  .spec .catalog{
+    position:absolute;top:18px;left:20px;
+    font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--ink-faint);text-transform:uppercase;
+  }
+  .spec .word{
+    font-family:var(--display);font-weight:400;font-size:clamp(60px,9vw,120px);line-height:.95;letter-spacing:-.03em;
+    color:var(--ink);margin-bottom:20px;
+  }
+  .spec.gold .word{
+    background:linear-gradient(175deg, var(--gold) 15%, var(--gold-2) 55%, var(--ink-soft) 95%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .spec .pronounce{
+    font-family:var(--mono);font-size:13px;letter-spacing:.08em;color:var(--ink-soft);margin-bottom:28px;
+  }
+  .spec .pronounce::before{content:"〔 ";color:var(--gold-2)}
+  .spec .pronounce::after{content:" 〕";color:var(--gold-2)}
+  .spec .last-recorded{
+    display:inline-flex;gap:10px;align-items:center;margin-top:auto;padding:8px 14px;border:1px solid var(--rule);align-self:flex-start;
+    font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--stamp);
+  }
+  .spec .last-recorded .dot{width:6px;height:6px;border-radius:50%;background:var(--stamp)}
+
+  .spec .rhs{padding:48px 44px 40px;display:flex;flex-direction:column;gap:22px;position:relative}
+  .spec .etym{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-2)}
+  .spec .meaning{font-family:var(--display);font-size:28px;line-height:1.25;letter-spacing:-.01em;color:var(--ink)}
+  .spec .meaning em{font-style:italic;color:var(--gold-2)}
+  .spec .fragment{
+    padding-left:22px;border-left:2px solid var(--gold);
+    font-family:var(--body);font-style:italic;font-size:17px;line-height:1.65;color:var(--ink-soft);
+  }
+  .spec .fragment cite{display:block;font-style:normal;margin-top:10px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--ink-faint);text-transform:uppercase}
+  .spec .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:16px;border-top:1px dotted var(--rule)}
+  .spec .tag{
+    font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);
+    padding:4px 10px;border:1px solid var(--rule);
+  }
+
+  /* Stamp */
+  .spec .stamp-mark{
+    position:absolute;bottom:22px;right:28px;
+    font-family:var(--mono);font-weight:500;font-size:10px;letter-spacing:.3em;text-transform:uppercase;
+    color:var(--stamp);border:2px solid var(--stamp);padding:6px 10px;transform:rotate(-4deg);opacity:.45;
+  }
+
+  /* ——— LEXICAL INDEX (table) ——— */
+  .index{padding:40px 0 140px}
+  .index-caption{max-width:56ch;margin-bottom:36px;font-family:var(--body);font-style:italic;color:var(--ink-soft);font-size:17px;line-height:1.65}
+  table.lex{width:100%;border-collapse:collapse;font-size:15px}
+  .lex thead th{
+    text-align:left;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-2);
+    padding:14px 18px;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);
+  }
+  .lex tbody td{padding:16px 18px;border-bottom:1px solid var(--rule);vertical-align:top}
+  .lex tbody tr{transition:background .2s ease}
+  .lex tbody tr:hover{background:var(--paper-2)}
+  .lex .word-cell{font-family:var(--display);font-size:22px;color:var(--ink);letter-spacing:-.01em;line-height:1.15;width:26%}
+  .lex .word-cell small{display:block;font-family:var(--mono);font-size:10px;color:var(--ink-faint);letter-spacing:.14em;text-transform:uppercase;margin-top:4px}
+  .lex .year{font-family:var(--mono);color:var(--stamp);width:12%}
+  .lex .meaning{color:var(--ink-soft);font-family:var(--body);font-style:italic;font-size:15.5px;line-height:1.5}
+  .lex .origin{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);width:14%;text-align:right}
+
+  /* ——— FIELD NOTE ——— */
+  .field{padding:120px 0;background:var(--paper-3);position:relative;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+  .field .fld-head{text-align:center;margin-bottom:60px}
+  .field .fld-head .k{font-family:var(--mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--stamp);margin-bottom:20px;display:block}
+  .field .fld-head h3{font-family:var(--display);font-size:clamp(36px,5vw,72px);line-height:1.05;letter-spacing:-.02em;max-width:22ch;margin:0 auto;color:var(--ink)}
+  .field .fld-head h3 em{font-family:var(--body);font-style:italic;color:var(--gold-2);font-weight:400;font-size:.8em;letter-spacing:0}
+  .field blockquote{
+    max-width:720px;margin:0 auto;padding:0 28px;
+    font-family:var(--display);font-size:clamp(22px,2.4vw,30px);line-height:1.45;color:var(--ink);text-align:left;letter-spacing:-.005em;
+    position:relative;
+  }
+  .field blockquote::before{
+    content:"«";position:absolute;left:-8px;top:-30px;
+    font-family:var(--display);font-size:160px;color:var(--gold);opacity:.3;line-height:1;
+  }
+  .field blockquote p + p{margin-top:22px}
+  .field blockquote .attrib{
+    margin-top:36px;display:flex;gap:16px;align-items:center;
+    font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);
+  }
+  .field blockquote .attrib .line{flex:1;height:1px;background:var(--rule)}
+
+  /* ——— SUBMIT ——— */
+  .submit{padding:130px 0 110px;text-align:center}
+  .submit .k{font-family:var(--mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold-2);margin-bottom:28px;display:block}
+  .submit h3{font-family:var(--display);font-size:clamp(44px,6vw,88px);line-height:1;letter-spacing:-.025em;color:var(--ink);margin-bottom:16px}
+  .submit h3 em{font-family:var(--body);font-style:italic;color:var(--stamp);font-weight:400;font-size:.7em;letter-spacing:0;display:block;margin-top:12px}
+  .submit p{max-width:48ch;margin:26px auto 44px;font-family:var(--body);font-style:italic;color:var(--ink-soft);font-size:18px}
+
+  form.envelope{
+    max-width:620px;margin:0 auto;background:var(--paper-2);border:1px solid var(--rule);padding:32px 32px 28px;
+    display:grid;grid-template-columns:1fr 1fr;gap:18px;
+    position:relative;
+    box-shadow:0 1px 0 rgba(28,24,20,.04), 0 24px 60px -30px rgba(28,24,20,.2);
+  }
+  form.envelope::before{
+    content:"";position:absolute;top:-1px;left:-1px;right:-1px;height:22px;
+    background:repeating-linear-gradient(45deg, var(--stamp) 0 8px, var(--paper-2) 8px 16px);
+    opacity:.35;
+  }
+  form.envelope .full{grid-column:span 2}
+  form.envelope label{display:block;text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:6px}
+  form.envelope input,form.envelope textarea{
+    width:100%;background:var(--paper);border:1px solid var(--rule);padding:12px 14px;
+    font-family:var(--body);font-size:16px;color:var(--ink);outline:0;
+    transition:border-color .2s, background .2s;
+  }
+  form.envelope textarea{min-height:100px;resize:vertical;font-family:var(--body);font-style:italic}
+  form.envelope input:focus,form.envelope textarea:focus{border-color:var(--gold);background:#FBF4E1}
+  form.envelope button{
+    grid-column:span 2;justify-self:center;margin-top:10px;
+    background:var(--ink);color:var(--paper);border:0;padding:14px 36px;
+    font-family:var(--mono);font-size:12px;letter-spacing:.26em;text-transform:uppercase;cursor:pointer;
+    transition:background .2s, transform .2s;
+  }
+  form.envelope button:hover{background:var(--stamp);transform:translateY(-2px)}
+  form.envelope .fine{grid-column:span 2;font-family:var(--body);font-style:italic;font-size:13px;color:var(--ink-faint);margin-top:6px}
+
+  /* ——— FOOTER ——— */
+  footer{padding:70px 0 48px;border-top:1px solid var(--ink)}
+  .foot{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:36px}
+  .foot-brand .name{font-family:var(--display);font-size:26px;color:var(--ink);margin-bottom:10px}
+  .foot-brand p{font-family:var(--body);font-style:italic;font-size:14px;color:var(--ink-soft);max-width:34ch;line-height:1.55}
+  .foot h6{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-2);margin-bottom:14px}
+  .foot a{display:block;padding:3px 0;color:var(--ink-soft);font-size:14px;transition:color .2s}
+  .foot a:hover{color:var(--stamp)}
+  .colophon{margin-top:60px;padding-top:24px;border-top:1px dashed var(--rule);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
+    font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint)}
+
+  /* ——— REVEAL ——— */
+  @keyframes reveal{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .js [data-reveal]{animation:reveal 1s cubic-bezier(.2,.7,.2,1) both}
+  .js [data-reveal][data-delay="1"]{animation-delay:.1s}
+  .js [data-reveal][data-delay="2"]{animation-delay:.2s}
+  .js [data-reveal][data-delay="3"]{animation-delay:.3s}
+  .js [data-reveal][data-delay="4"]{animation-delay:.4s}
+  @media (prefers-reduced-motion: reduce){.js [data-reveal]{animation:none}}
+
+  /* ——— RESPONSIVE ——— */
+  @media (max-width:900px){
+    .mast{grid-template-columns:1fr;gap:6px;text-align:left}
+    .mast .center,.mast .right{text-align:left}
+    .mast-thin{flex-wrap:wrap;gap:6px 16px}
+    .opening{padding:72px 0 60px}
+    .prologue{padding:30px 0 80px}
+    .prologue p{font-size:18px;text-align:left}
+    .sec-head{grid-template-columns:1fr;gap:10px}
+    .sec-head .line{display:none}
+    .spec{grid-template-columns:1fr}
+    .spec .lhs{border-right:0;border-bottom:1px solid var(--rule);padding:36px 28px}
+    .spec .rhs{padding:32px 28px}
+    .lex{display:block;overflow-x:auto}
+    form.envelope{grid-template-columns:1fr}
+    form.envelope .full,form.envelope button{grid-column:span 1}
+    .foot{grid-template-columns:1fr 1fr;gap:28px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ——— MASTHEAD ——— -->
+<div class="wrap">
+  <header class="mast">
+    <div class="left">Vol. III · No. IX</div>
+    <div class="center"><em>The Atlas of Abandoned Words</em></div>
+    <div class="right">MMXXVI · Spring</div>
+  </header>
+  <div class="mast-thin">
+    <span>Est. MMXIX · Kept quietly in Reykjavík, Lisbon, and the margins of books</span>
+    <span>Reading time · 9 minutes · quieter if read aloud</span>
+  </div>
+</div>
+
+<!-- ——— OPENING ——— -->
+<section class="opening">
+  <div class="wrap">
+    <div class="kicker" data-reveal>∗  Vol. III · Issue IX  ∗</div>
+    <h1 data-reveal data-delay="1">
+      The Atlas
+      <span class="of">of</span>
+      <span class="last">Abandoned Words</span>
+    </h1>
+    <p class="sub" data-reveal data-delay="2">
+      A quiet archive of English words that have fallen out of use, kept for the readers who still miss them.
+    </p>
+    <div class="counter" data-reveal data-delay="3">
+      <span class="n">314</span>
+      <span class="l">Words catalogued this volume</span>
+    </div>
+    <div class="ornament" data-reveal data-delay="4">
+      <span class="rule"></span>
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><circle cx="9" cy="9" r="1.5"/><circle cx="2" cy="9" r="1"/><circle cx="16" cy="9" r="1"/></svg>
+      <span class="rule"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ——— PROLOGUE ——— -->
+<section class="prologue">
+  <div class="wrap-narrow">
+    <p class="label" data-reveal>§ Prologue · from the editor</p>
+    <p data-reveal data-delay="1">
+      Every year the English language sets down words the way a coastline sets down pebbles — politely, without announcement, and almost always at dusk. A word that was used nine times in 1847 may not be used again until the next century, by accident, by a reader who does not know they have found something. This Atlas exists for those accidents.
+    </p>
+    <p data-reveal data-delay="2">
+      The entries that follow are not rare because they are unloved. They are rare because the lives they described — the warmth of sun on winter afternoons, the hush of wind through a beech wood, the specific grief of a home you cannot return to — are still with us, under different names or under none at all. A language keeps the shape of what we've lost for a while, and then lets it go.
+    </p>
+    <p data-reveal data-delay="3">
+      We keep them here, pressed between pages, not to be returned to use, but to be recognised.
+    </p>
+    <span class="margin" data-reveal data-delay="4">↯ some are only sleeping.</span>
+    <p class="sig" data-reveal data-delay="4">— I. F. Marlowe, editor</p>
+  </div>
+</section>
+
+<!-- ——— FEATURED SPECIMENS ——— -->
+<div class="wrap">
+  <div class="sec-head" data-reveal>
+    <span class="n">§ I</span>
+    <span class="line"></span>
+    <span class="title">Three <em>specimens from the archive</em></span>
+    <span class="meta">Featured · Spring MMXXVI</span>
+  </div>
+</div>
+
+<section class="specimens">
+  <div class="wrap">
+
+    <!-- Specimen 1 -->
+    <article class="spec gold" data-reveal>
+      <div class="lhs">
+        <span class="catalog">Cat. № 001 / 314</span>
+        <div class="word">Apricity</div>
+        <div class="pronounce">uh&middot;PRIS&middot;it&middot;ee · n.</div>
+        <div class="last-recorded"><span class="dot"></span>Last recorded · 1623</div>
+      </div>
+      <div class="rhs">
+        <div class="etym">Lat. <em>apricitas</em> — sunny · 1620s</div>
+        <div class="meaning">The <em>warmth of the sun</em> on a cold winter's day.</div>
+        <div class="fragment">
+          "He sat upon the bench a long hour, not reading, only lending his face to the apricity, and letting the week fall off him like coat dust."
+          <cite>— from a letter, Yorkshire, 1814</cite>
+        </div>
+        <div class="tags">
+          <span class="tag">Sensory</span>
+          <span class="tag">Weather</span>
+          <span class="tag">Solitude</span>
+        </div>
+        <div class="stamp-mark">Filed · MMXXVI</div>
+      </div>
+    </article>
+
+    <!-- Specimen 2 -->
+    <article class="spec" data-reveal data-delay="1">
+      <div class="lhs">
+        <span class="catalog">Cat. № 037 / 314</span>
+        <div class="word">Psithurism</div>
+        <div class="pronounce">SITH&middot;uh&middot;rizm · n.</div>
+        <div class="last-recorded"><span class="dot"></span>Last recorded · 1876</div>
+      </div>
+      <div class="rhs">
+        <div class="etym">Gk. <em>psithuros</em> — whispering · 19th c.</div>
+        <div class="meaning">The <em>sound of wind</em> moving through the leaves of trees.</div>
+        <div class="fragment">
+          "The beech wood was full of psithurism, which I have always thought a better word than silence for what falls on you when you stop walking."
+          <cite>— diarist, Kent, 1872</cite>
+        </div>
+        <div class="tags">
+          <span class="tag">Acoustic</span>
+          <span class="tag">Landscape</span>
+          <span class="tag">Stillness</span>
+        </div>
+        <div class="stamp-mark">Filed · MMXXVI</div>
+      </div>
+    </article>
+
+    <!-- Specimen 3 -->
+    <article class="spec gold" data-reveal data-delay="2">
+      <div class="lhs">
+        <span class="catalog">Cat. № 102 / 314</span>
+        <div class="word">Hiraeth</div>
+        <div class="pronounce">HEER&middot;eyeth · n. (Welsh)</div>
+        <div class="last-recorded"><span class="dot"></span>Rarely used in English since c. 1908</div>
+      </div>
+      <div class="rhs">
+        <div class="etym">Welsh, untranslatable — long form</div>
+        <div class="meaning">A longing for a home <em>one cannot return to</em>, or which perhaps never was.</div>
+        <div class="fragment">
+          "I have hiraeth for a kitchen in a country I did not live in, full of bread I did not bake, at a table I did not sit at, and this does not feel to me like nonsense."
+          <cite>— attributed, Caernarfon, undated</cite>
+        </div>
+        <div class="tags">
+          <span class="tag">Emotion</span>
+          <span class="tag">Home</span>
+          <span class="tag">Welsh</span>
+          <span class="tag">Untranslatable</span>
+        </div>
+        <div class="stamp-mark">Filed · MMXXVI</div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ——— INDEX ——— -->
+<div class="wrap">
+  <div class="sec-head" data-reveal>
+    <span class="n">§ II</span>
+    <span class="line"></span>
+    <span class="title">The <em>lexical index</em></span>
+    <span class="meta">Excerpt · pp. 41–47</span>
+  </div>
+</div>
+
+<section class="index">
+  <div class="wrap">
+    <p class="index-caption" data-reveal>
+      A selection of eighteen further entries, catalogued by year of last common use. The full volume contains 314.
+    </p>
+    <table class="lex" data-reveal data-delay="1">
+      <thead>
+        <tr>
+          <th>Word</th>
+          <th>Last used</th>
+          <th>Meaning</th>
+          <th>Origin</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="word-cell">Crepuscule<small>KREP-us-kyool · n.</small></td><td class="year">1891</td><td class="meaning">Twilight; the dim, indistinct light at the end of day.</td><td class="origin">Lat.</td></tr>
+        <tr><td class="word-cell">Susurrus<small>soo-SUR-us · n.</small></td><td class="year">1908</td><td class="meaning">A soft whispering or rustling sound.</td><td class="origin">Lat.</td></tr>
+        <tr><td class="word-cell">Gloaming<small>GLOH-ming · n.</small></td><td class="year">1934</td><td class="meaning">The time of day just before complete darkness; dusk.</td><td class="origin">O.E.</td></tr>
+        <tr><td class="word-cell">Petrichor<small>PET-ri-kor · n.</small></td><td class="year">1964</td><td class="meaning">The earthy scent after rain on dry ground.</td><td class="origin">Gk.</td></tr>
+        <tr><td class="word-cell">Sonder<small>SON-der · n.</small></td><td class="year">2012</td><td class="meaning">The sudden realisation that every stranger has a life as vivid as one's own.</td><td class="origin">Neol.</td></tr>
+        <tr><td class="word-cell">Limerence<small>LIM-er-ens · n.</small></td><td class="year">1977</td><td class="meaning">An involuntary, intrusive state of romantic longing.</td><td class="origin">Coinage</td></tr>
+        <tr><td class="word-cell">Saudade<small>sou-DAH-dee · n.</small></td><td class="year">—</td><td class="meaning">A nostalgic longing for an absent something one loves; Portuguese.</td><td class="origin">Port.</td></tr>
+        <tr><td class="word-cell">Fernweh<small>FERN-vay · n.</small></td><td class="year">—</td><td class="meaning">A longing for far-off places; homesickness for somewhere one has never been.</td><td class="origin">Ger.</td></tr>
+        <tr><td class="word-cell">Resistentialism<small>re-zis-TEN-shul-izm · n.</small></td><td class="year">1948</td><td class="meaning">The seemingly malevolent behaviour of inanimate objects.</td><td class="origin">Joc.</td></tr>
+        <tr><td class="word-cell">Eventide<small>EE-ven-tyde · n.</small></td><td class="year">1887</td><td class="meaning">The time of the evening; dusk.</td><td class="origin">O.E.</td></tr>
+        <tr><td class="word-cell">Rasasvāda<small>ruh-SAH-svah-duh · n.</small></td><td class="year">—</td><td class="meaning">The taste of bliss in the absence of all thought; Sanskrit.</td><td class="origin">Skt.</td></tr>
+        <tr><td class="word-cell">Brontide<small>BRON-tyde · n.</small></td><td class="year">1903</td><td class="meaning">A low rumbling sound heard from far off, as of distant thunder.</td><td class="origin">Gk.</td></tr>
+        <tr><td class="word-cell">Mondegreen<small>MON-de-green · n.</small></td><td class="year">1954</td><td class="meaning">A misheard song lyric that produces a new, often wistful, meaning.</td><td class="origin">Coin.</td></tr>
+        <tr><td class="word-cell">Vespertine<small>VES-per-tyne · adj.</small></td><td class="year">1901</td><td class="meaning">Of, or occurring in, the evening.</td><td class="origin">Lat.</td></tr>
+        <tr><td class="word-cell">Paracosm<small>PAR-uh-kozm · n.</small></td><td class="year">1976</td><td class="meaning">A detailed imaginary world created in childhood, kept into adulthood.</td><td class="origin">Neol.</td></tr>
+        <tr><td class="word-cell">Aubade<small>oh-BAHD · n.</small></td><td class="year">1929</td><td class="meaning">A poem or song of lovers parting at dawn.</td><td class="origin">Fr.</td></tr>
+        <tr><td class="word-cell">Dewfall<small>DYOO-fawl · n.</small></td><td class="year">1923</td><td class="meaning">The formation of dew in the cool hours of early morning.</td><td class="origin">O.E.</td></tr>
+        <tr><td class="word-cell">Querencia<small>keh-REN-see-uh · n.</small></td><td class="year">—</td><td class="meaning">A place from which one draws strength; the part of the ring where a bull feels safest; Spanish.</td><td class="origin">Sp.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ——— FIELD NOTE ——— -->
+<section class="field">
+  <div class="wrap-narrow">
+    <div class="fld-head">
+      <span class="k">§ III · Field note</span>
+      <h3 data-reveal>A word, <em>having gone out,</em> continues to describe.</h3>
+    </div>
+    <blockquote data-reveal data-delay="1">
+      <p>A disused word is not a failed word. It is a word that has been carried as far as it will go by hand, and then set down, still warm, at the edge of a field.</p>
+      <p>Someone, later, will pick it up. They will not know whose pocket it came from. They will only feel, holding it, that it is lighter than its meaning.</p>
+      <div class="attrib">
+        <span class="line"></span>
+        <span>I.F. Marlowe · Field Notebook · 14&nbsp;VI&nbsp;MMXXIII</span>
+        <span class="line"></span>
+      </div>
+    </blockquote>
+  </div>
+</section>
+
+<!-- ——— SUBMIT ——— -->
+<section class="submit">
+  <div class="wrap-narrow">
+    <span class="k" data-reveal>§ IV · Reader submissions</span>
+    <h3 data-reveal data-delay="1">
+      Submit a word.
+      <em>Or one you remember from a grandmother.</em>
+    </h3>
+    <p data-reveal data-delay="2">
+      The Atlas is composed from letters, overheard conversations, field recordings, and the margins of library books. If you have carried a word that deserves keeping, send it here.
+    </p>
+    <form class="envelope" data-reveal data-delay="3" onsubmit="event.preventDefault();this.querySelector('button').textContent='Received — thank you'">
+      <div>
+        <label for="word">The word</label>
+        <input id="word" name="word" type="text" placeholder="e.g. apricity" required />
+      </div>
+      <div>
+        <label for="year">Approximate year last heard</label>
+        <input id="year" name="year" type="text" placeholder="1973 · or — " />
+      </div>
+      <div class="full">
+        <label for="meaning">What it meant to the person who used it</label>
+        <textarea id="meaning" name="meaning" placeholder="Three or four sentences is plenty."></textarea>
+      </div>
+      <div>
+        <label for="email">Your address (optional)</label>
+        <input id="email" name="email" type="email" placeholder="for reply only" />
+      </div>
+      <div>
+        <label for="name">Signed (optional)</label>
+        <input id="name" name="name" type="text" placeholder="or anonymous" />
+      </div>
+      <button type="submit">Send by post</button>
+      <div class="fine">Submissions are read slowly, by hand, by I. F. Marlowe and two readers in Lisbon.</div>
+    </form>
+  </div>
+</section>
+
+<!-- ——— FOOTER ——— -->
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="foot-brand">
+        <div class="name"><em>The Atlas</em></div>
+        <p>Kept quietly since MMXIX. Printed occasionally. Posted slowly. Read, we hope, aloud.</p>
+      </div>
+      <div>
+        <h6>Volumes</h6>
+        <a href="#">Volume I · Weather</a>
+        <a href="#">Volume II · Grief</a>
+        <a href="#">Volume III · Light</a>
+        <a href="#">Volume IV · in preparation</a>
+      </div>
+      <div>
+        <h6>Corresponding</h6>
+        <a href="#">Submit a word</a>
+        <a href="#">Join the post</a>
+        <a href="#">The margins</a>
+        <a href="#">Errata</a>
+      </div>
+      <div>
+        <h6>The editors</h6>
+        <a href="#">I. F. Marlowe</a>
+        <a href="#">Lia Fonseca · Lisbon</a>
+        <a href="#">Júlia Halldórs · Reykjavík</a>
+        <a href="#">Colophon</a>
+      </div>
+    </div>
+    <div class="colophon">
+      <span>Set in Young Serif · Lora · IBM Plex Mono</span>
+      <span>No. 314 of 314 · MMXXVI</span>
+      <span>Kept privately. Posted freely. All rights softly held.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

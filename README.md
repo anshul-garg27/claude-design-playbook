@@ -25,6 +25,9 @@ This repo is the full research + practical playbook for building distinctive fro
 - **[brief3-ares.html](./brief3-ares.html)** — Mars colony mission-control dashboard, amber-on-black
 - **[brief4-record.html](./brief4-record.html)** — once-a-day journal, parchment + typewriter
 
+### The showcase (everything put together)
+- **[showcase/atlas.html](./showcase/atlas.html)** — *The Atlas of Abandoned Words*, a digital publication cataloguing English words fallen out of use. Typography-first, gold-leaf display, editorial magazine layout with specimen cards, lexical index, field note, submit form. Built as a single end-to-end demonstration of the full playbook.
+
 ### The iteration trail (the loop in action)
 - `screenshots/iter1-hero.png` → `iter4-full.png` — the Ember demo's nav + reveal bugs found and fixed across 4 iterations
 - `screenshots/b1-v1.png` through `b4-v2.png` — desktop + mobile screenshots of all 4 briefs
